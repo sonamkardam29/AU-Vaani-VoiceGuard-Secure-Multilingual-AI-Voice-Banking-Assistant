@@ -6,8 +6,19 @@
 > **Your Language. Your Bank. Your Voice. Secured by Design.**
 
 **Team VoxGuard** · AUreka Hackathon 2026 (AU Small Finance Bank) · Problem Statement UC3: Multilingual Inbound Voice Agent
-
 ---
+## 🔗 Live Demo
+
+**Try it here:** https://au-vaani-voiceguard.onrender.com
+
+> The demo runs on a free Render instance, so the first load may take 30-50 seconds while it wakes up.
+
+**Quick demo steps**
+1. Open the link and go to **Demo Mode**, then click **Run Live Scenario** on any card (FD rate, card block, prompt-injection rejection, human escalation).
+2. Or open **Live Assistant**, pick customer `C001`, click **Send Demo OTP**, enter the OTP (`123456` on the hosted demo) and click **Verify**.
+3. Try: *"Mera EMI kab due hai?"*, *"Mera card kho gaya hai, block karo."*, *"Mujhe human agent se baat karni hai."*
+
+**Demo video:** <YouTube link yahan daaliye>
 
 ## 1. What is this?
 
