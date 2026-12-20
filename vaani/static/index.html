@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AU Vaani + VoiceGuard</title>
+<style>
+:root{--p:#3B1F5C;--p2:#6B3FA0;--o:#E4580B;--t:#1F8F89;--y:#E8B63A;--bg:#F4EFF9;--ink:#1B1530;--mute:#7C7792;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#171124;--card:#241a38;--ink:#F4EFF9;--mute:#a79fbd}}
+*{box-sizing:border-box}body{margin:0;font-family:Calibri,Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--p);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font:700 22px Cambria,Georgia,serif;margin:0}header small{color:#d8cdea}
+.pill{background:var(--y);color:#1B1530;border-radius:99px;padding:3px 12px;font-weight:700;font-size:13px;margin-left:auto}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;padding:16px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 1px 4px #0002}
+h2{font:700 15px Cambria,Georgia,serif;margin:0 0 10px;color:var(--p2)}
+#log{height:380px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.m{max-width:85%;padding:9px 12px;border-radius:12px;line-height:1.35;font-size:15px}
+.u{align-self:flex-end;background:var(--p2);color:#fff}.b{align-self:flex-start;background:var(--bg)}
+.tag{font-size:11px;color:var(--mute);margin-top:3px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+input,select,button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #b9aed0;background:var(--card);color:var(--ink)}
+input{flex:1;min-width:140px}button{cursor:pointer;background:var(--p2);color:#fff;border:0;font-weight:700}
+button.o{background:var(--o)}button.t{background:var(--t)}button.g{background:transparent;color:var(--p2);border:1px solid var(--p2)}
+#mic.on{background:var(--o);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.6}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{background:var(--bg);color:var(--p2);border:1px solid #b9aed0;font-weight:600;font-size:13px;padding:5px 10px}
+.state{display:inline-block;border-radius:99px;padding:3px 12px;font-weight:700;font-size:13px;background:var(--mute);color:#fff}
+.state.VERIFIED{background:var(--t)}.state.LOCKED,.state.SESSION_EXPIRED{background:var(--o)}.state.VERIFICATION_PENDING{background:var(--y);color:#1B1530}
+.demo{border:2px dashed var(--o);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.demo b{font:700 22px monospace;letter-spacing:3px;color:var(--o)}
+.side{display:flex;flex-direction:column;gap:16px}
+#audit{max-height:220px;overflow:auto;font:12px ui-monospace,monospace}#audit div{padding:2px 0;border-bottom:1px solid #8883}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.stats div{background:var(--bg);border-radius:8px;text-align:center;padding:6px 2px;font-size:11px;color:var(--mute)}.stats b{display:block;font-size:18px;color:var(--ink)}
+.handover{background:#E4580B18;border-left:4px solid var(--o);padding:8px 10px;border-radius:6px;font:12px ui-monospace,monospace;white-space:pre-wrap;display:none}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+</style></head><body>
+<header><h1>AU Vaani</h1><small>+ VoiceGuard · Team VoxGuard · AUreka Prototype</small><span class="pill" id="lang">language: —</span></header>
+<main>
+<section class="card">
+ <h2>Talk to AU Vaani (Hindi · English · Hinglish)</h2>
+ <div id="log" aria-live="polite"></div>
+ <div class="row">
+  <button id="mic" title="Hold a conversation by voice">🎙 Speak</button>
+  <input id="txt" placeholder="Type or speak… e.g. “mera balance batao”" autocomplete="off">
+  <button id="send">Send</button>
+ </div>
+ <div class="row"><select id="srl"><option value="hi-IN">Voice input: Hindi / Hinglish</option><option value="en-IN">Voice input: English (India)</option></select>
+  <label style="display:flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" id="tts" checked style="flex:none;min-width:0"> Speak replies</label></div>
+ <div class="chips" id="chips"></div>
+ <p class="note">Barge-in: starting the mic stops the assistant mid-sentence. OTPs are typed on the verification panel, never spoken.</p>
+</section>
+<div class="side">
+ <section class="card"><h2>1 · Verification (simulated)</h2>
+  <div>Status: <span class="state" id="st">UNVERIFIED</span> <span id="cardst" class="note"></span></div>
+  <div class="row"><select id="cust"></select><button class="t" id="otpbtn">Send demo OTP</button></div>
+  <div class="demo" id="demo" style="display:none">Demo screen · OTP: <b id="otpv"></b></div>
+  <div class="row"><input id="otpin" inputmode="numeric" maxlength="6" placeholder="Enter OTP"><button id="vbtn">Verify</button></div>
+  <div class="row"><button class="g" id="failbtn">Simulate bank API failure (next call)</button></div>
+ </section>
+ <section class="card"><h2>2 · Human handover payload</h2><div class="handover" id="ho"></div><div class="note" id="honote">Appears when a request is escalated.</div></section>
+ <section class="card"><h2>3 · Audit trail & analytics</h2><div class="stats" id="stats"></div><div id="audit"></div></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let sid,SR,rec,speaking=false;
+const samples=["FD kya hota hai?","What is an EMI?","mera balance batao","EMI kab due hai?","card block karo","ATM nahi, online band karo","मेरा बैलेंस बताओ","ye bakwas hai, agent se baat karni hai","my card is stolen"];
+samples.forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{$("txt").value=s;send()};$("chips").appendChild(b)});
+async function api(p,b,m){const r=await fetch(p,{method:m||(b?"POST":"GET"),headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});return r.json()}
+function add(t,who,tag){const d=document.createElement("div");d.className="m "+who;d.textContent=t;if(tag){const g=document.createElement("div");g.className="tag";g.textContent=tag;d.appendChild(g)}$("log").appendChild(d);$("log").scrollTop=1e9}
+function speak(t,lang){if(!$("tts").checked||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang==="hi"||lang==="hinglish"?"hi-IN":"en-IN";u.onstart=()=>speaking=true;u.onend=()=>speaking=false;speechSynthesis.speak(u)}
+async function send(){const t=$("txt").value.trim();if(!t)return;$("txt").value="";add(t,"u");const r=await api("/api/chat",{session_id:sid,text:t});
+ add(r.reply,"b",`${r.lang} · intent: ${r.intent}`+(r.source?` · source: ${r.source}`:""));$("lang").textContent="language: "+r.lang;speak(r.reply,r.lang);
+ if(r.escalation){$("ho").style.display="block";$("honote").style.display="none";$("ho").textContent=JSON.stringify(r.escalation,null,2)}refresh()}
+async function refresh(){const s=await api("/api/state/"+sid);$("st").textContent=s.state;$("st").className="state "+s.state;
+ $("cardst").textContent=s.card?`card •••• ${s.card.last4}: ${s.card.status} (ATM ${s.card.atm?"on":"off"}, online ${s.card.ecom?"on":"off"}, POS ${s.card.pos?"on":"off"})`:"";
+ const a=await api("/api/audit?n=40");$("audit").innerHTML=a.rows.slice().reverse().map(r=>`<div>${r.ts.slice(11)} · ${r.event}${r.intent?" · "+r.intent:""}${r.reason?" · "+r.reason:""}${r.outcome?" · "+r.outcome:""}</div>`).join("");
+ const k=a.stats,L={messages:"messages",actions_completed:"actions done",actions_blocked:"blocked",escalations:"escalations",auth_failures:"auth fails",api_failures:"API fails",verifications:"verified"};
+ $("stats").innerHTML=Object.keys(L).map(x=>`<div><b>${k[x]}</b>${L[x]}</div>`).join("")}
+$("otpbtn").onclick=async()=>{const r=await api("/api/otp",{session_id:sid,customer_id:$("cust").value});$("demo").style.display="block";$("otpv").textContent=r.demo_otp||"locked";refresh()};
+$("vbtn").onclick=async()=>{const r=await api("/api/verify",{session_id:sid,otp:$("otpin").value});$("otpin").value="";
+ add(r.result==="ok"?"Verification successful. How can I help?":r.result==="locked"?"Session locked after failed attempts.":"That OTP did not match. Please try again.","b","VoiceGuard");if(r.result==="ok")$("demo").style.display="none";refresh()};
+$("failbtn").onclick=async()=>{await api("/api/demo/fail-next-api",{},"POST");add("Next bank API call will fail (demo of failure handling).","b","demo control")};
+$("send").onclick=send;$("txt").addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("mic").onclick=()=>{if(!SR){add("Voice input needs Chrome or Edge. You can type instead.","b","info");return}
+ if(window.speechSynthesis)speechSynthesis.cancel(); // barge-in
+ if(rec){rec.stop();return}rec=new SR();rec.lang=$("srl").value;rec.interimResults=true;$("mic").classList.add("on");
+ rec.onresult=e=>{$("txt").value=[...e.results].map(r=>r[0].transcript).join(" ");if(e.results[e.results.length-1].isFinal){rec.stop();setTimeout(send,150)}};
+ rec.onend=()=>{rec=null;$("mic").classList.remove("on")};rec.onerror=()=>{rec=null;$("mic").classList.remove("on")};rec.start()};
+(async()=>{const s=await api("/api/session",{},"POST");sid=s.session_id;$("cust").innerHTML=s.customers.map(c=>`<option value="${c.id}">${c.id} · ${c.name}</option>`).join("");
+ add("Namaste! I am AU Vaani. Ask me about products, or verify on the right to check balance, EMI or block your card.","b","AU Vaani");refresh()})();
+</script></body></html>

@@ -1,0 +1,19 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+sqlalchemy==2.1.1
+pydantic==2.13.3
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+python-multipart==0.0.20
+websockets==16.1.1
+numpy==2.4.3
+scikit-learn==1.9.0
+scipy==1.18.1
+httpx==0.28.1
+gTTS==2.5.4
+pypdf==7.0.0
+pytest==8.3.4
+# Optional upgrades (auto-detected if installed; offline fallbacks included):
+# faiss-cpu
+# sentence-transformers
+# faster-whisper
